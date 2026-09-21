@@ -1,1 +1,1 @@
-# SIH2026-MediKiosk
+# medikiosk
