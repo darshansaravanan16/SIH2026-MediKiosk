@@ -1,0 +1,12 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/admin/page": "app/admin/page.js",
+  "/consent/page": "app/consent/page.js",
+  "/doctor/page": "app/doctor/page.js",
+  "/documents/page": "app/documents/page.js",
+  "/history/page": "app/history/page.js",
+  "/identify/page": "app/identify/page.js",
+  "/page": "app/page.js",
+  "/pharmacy/page": "app/pharmacy/page.js",
+  "/summary/page": "app/summary/page.js"
+}
