@@ -216,7 +216,7 @@ export default function HistoryPage() {
                     className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 text-sm"
                   >
                     <SIcon className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                    <span className="text-slate-700 font-medium truncate">{s.title}</span>
+                    <span className="text-slate-700 font-medium truncate">{translate(s.title)}</span>
                     <span className="ml-auto text-emerald-600 text-xs font-semibold">
                       {answered}/{s.questions.length}
                     </span>
@@ -266,7 +266,7 @@ export default function HistoryPage() {
               }`}
             >
               <Stethoscope className="h-3.5 w-3.5 text-emerald-600" />
-              <span>General Medicine OPD</span>
+              <span>{translate("general_opd")}</span>
             </button>
             <button
               type="button"
@@ -281,7 +281,7 @@ export default function HistoryPage() {
               }`}
             >
               <Heart className="h-3.5 w-3.5 text-teal-600" />
-              <span>AYUSH / Integrative</span>
+              <span>{translate("ayush_opd")}</span>
             </button>
           </div>
 
@@ -309,10 +309,10 @@ export default function HistoryPage() {
               </div>
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold text-[#0f2744]">
-                  {section.title}
+                  {translate(section.title)}
                 </h1>
                 <p className="text-sm text-slate-500 mt-0.5">
-                  {section.description}
+                  {translate(section.description)}
                 </p>
               </div>
             </div>

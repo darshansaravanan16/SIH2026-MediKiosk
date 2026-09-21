@@ -9,8 +9,21 @@ from pydantic import BaseModel
 from typing import List, Optional
 import os
 import json
+import joblib
+import pandas as pd
+from pathlib import Path
 
 router = APIRouter()
+
+MODEL_DIR = Path(__file__).parent.parent / "models"
+try:
+    rf_model = joblib.load(MODEL_DIR / "rf_model.joblib")
+    mlb = joblib.load(MODEL_DIR / "mlb.joblib")
+    print("Random Forest models loaded successfully.")
+except Exception as e:
+    print(f"Warning: Could not load local ML models: {e}")
+    rf_model = None
+    mlb = None
 
 class SymptomPayload(BaseModel):
     age: Optional[str] = "40"
@@ -161,7 +174,35 @@ def predict_conditions(payload: SymptomPayload):
             conditions = [PredictedCondition(**c) for c in raw_conditions]
             return PredictionResponse(conditions=conditions, engine="gemini-1.5-flash")
         except Exception:
-            pass  # Fall through to rule engine
+            pass  # Fall through to next engine
+            
+    # Try local Random Forest model
+    if rf_model is not None and mlb is not None:
+        try:
+            symptoms = payload.associated_symptoms or []
+            if payload.chief_complaint:
+                symptoms.append(payload.chief_complaint)
+            
+            # Format symptoms to match MLB
+            X = mlb.transform([symptoms])
+            
+            pred = rf_model.predict(X)[0]
+            probs = rf_model.predict_proba(X)[0]
+            conf = int(max(probs) * 100)
+            
+            condition = PredictedCondition(
+                name=str(pred),
+                confidence=conf,
+                icd10="Pending",
+                severity_level="moderate",
+                rationale="Predicted by local custom Random Forest model.",
+                recommended_tests=["Follow up with physician"],
+                red_flags=[]
+            )
+            return PredictionResponse(conditions=[condition], engine="random-forest")
+        except Exception as e:
+            print(f"RF Inference Error: {e}")
+            pass # Fall through to rule engine
 
     # Fast, deterministic clinical rule engine
     conditions = rule_based_differential(payload)

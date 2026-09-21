@@ -138,10 +138,10 @@ export default function ConsentPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-[#0f2744]">
-                Your Consent &amp; Privacy
+                {translate("Your Consent & Privacy")}
               </h1>
               <p className="mt-1.5 text-sm sm:text-base text-slate-500 leading-relaxed">
-                Please review how your information will be used.
+                {translate("Please review how your information will be used.")}
               </p>
             </div>
             {/* Audio toggle */}
@@ -181,10 +181,10 @@ export default function ConsentPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-800">
-                    {item.title}
+                    {translate(item.title)}
                   </p>
                   <p className="text-xs text-slate-500 leading-relaxed mt-0.5">
-                    {item.description}
+                    {translate(item.description)}
                   </p>
                 </div>
               </div>
@@ -212,10 +212,10 @@ export default function ConsentPage() {
                 htmlFor="consent"
                 className="text-sm font-semibold text-slate-800 cursor-pointer leading-snug"
               >
-                I understand and agree to the terms above
+                {translate("I understand and agree to the terms above")}
               </Label>
               <p className="text-xs text-slate-500">
-                I authorize the collection and temporary storage of my medical data for this consultation.
+                {translate("I authorize the collection and temporary storage of my medical data for this consultation.")}
               </p>
             </div>
           </div>
@@ -237,7 +237,7 @@ export default function ConsentPage() {
               className="flex-1 h-12 rounded-xl border-2 border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 font-medium flex items-center justify-center gap-2"
             >
               <ArrowLeft className="h-4 w-4" />
-              Go Back
+              {translate("Go Back")}
             </Button>
             <Button
               type="button"

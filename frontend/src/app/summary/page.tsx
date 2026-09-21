@@ -24,6 +24,7 @@ import {
   CheckCircle2,
   Calendar,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import {
   loadAnswers,
@@ -51,6 +52,8 @@ const SUMMARY_SECTIONS = [
 export default function SummaryPage() {
   const [summary, setSummary] = useState<ClinicalSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [predictions, setPredictions] = useState<any[] | null>(null);
+  const [predicting, setPredicting] = useState(true);
   const { isPlaying, toggle: toggleAudio, stop: stopAudio } = useTTS();
   const router = useRouter();
   const { toast } = useToast();
@@ -64,6 +67,38 @@ export default function SummaryPage() {
     setSummary(generated);
     setLoading(false);
 
+    // Fetch AI prediction
+    const fetchPrediction = async () => {
+      try {
+        const payload = {
+          age: generated.age?.toString() || "40",
+          gender: generated.gender || "Unknown",
+          chief_complaint: answers.cc_main || generated.chiefComplaint || "Routine checkup",
+          duration: answers.cc_duration || "",
+          severity: Number(answers.hpi_severity) || 5,
+          associated_symptoms: Array.isArray(answers.hpi_associated) ? answers.hpi_associated : [],
+          past_conditions: Array.isArray(answers.pmh_conditions) ? answers.pmh_conditions : []
+        };
+        
+        const res = await fetch("http://127.0.0.1:8000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        
+        if (res.ok) {
+          const data = await res.json();
+          setPredictions(data.conditions || []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch predictions:", err);
+      } finally {
+        setPredicting(false);
+      }
+    };
+    
+    fetchPrediction();
+
     // ── Push patient into doctor queue NOW while answers still exist ──
     // This must happen before clearDemoData() which erases answers.
     pushPatientToQueue(answers, documents);
@@ -72,14 +107,14 @@ export default function SummaryPage() {
   const getSummaryNarrative = (): string => {
     if (!summary) return "";
     return [
-      `Patient: ${summary.patientName}, ${summary.age} year old ${summary.gender}.`,
-      `Chief Complaint: ${summary.chiefComplaint}.`,
-      `History: ${summary.hpiNarrative}.`,
-      `Past Medical History: ${summary.pastMedicalHistory}.`,
-      `Medications: ${summary.currentMedications}.`,
-      `Allergies: ${summary.allergies}.`,
-      `Family History: ${summary.familyHistory}.`,
-      `Lifestyle: ${summary.lifestyle}.`,
+      `${translate("Patient: ")} ${summary.patientName}, ${summary.age} ${translate(" year old ")} ${translate(summary.gender)}.`,
+      `${translate("Chief Complaint: ")} ${translate(summary.chiefComplaint)}.`,
+      `${translate("History: ")} ${summary.hpiNarrative}.`,
+      `${translate("Past Medical History: ")} ${summary.pastMedicalHistory}.`,
+      `${translate("Medications: ")} ${summary.currentMedications}.`,
+      `${translate("Allergies: ")} ${summary.allergies}.`,
+      `${translate("Family History: ")} ${summary.familyHistory}.`,
+      `${translate("Lifestyle: ")} ${summary.lifestyle}.`,
     ].join(" ");
   };
 
@@ -213,6 +248,44 @@ export default function SummaryPage() {
               </div>
             </div>
 
+            {/* AI Predictions */}
+            <div className="flex flex-col gap-3 mt-2 mb-2 print:mt-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles className="h-5 w-5 text-indigo-500" />
+                <h3 className="text-lg font-bold text-[#0f2744]">AI Differential Diagnosis</h3>
+              </div>
+              
+              {predicting ? (
+                <div className="flex items-center gap-3 p-4 bg-indigo-50/50 rounded-2xl border border-indigo-100">
+                   <div className="h-5 w-5 border-2 border-indigo-200 border-t-indigo-500 rounded-full animate-spin" />
+                   <p className="text-sm text-indigo-600 font-medium">Analyzing symptoms with Custom Model...</p>
+                </div>
+              ) : predictions && predictions.length > 0 ? (
+                <div className="grid gap-3">
+                  {predictions.map((p: any, idx: number) => (
+                    <div key={idx} className="flex flex-col gap-2 p-4 bg-indigo-50/40 rounded-2xl border border-indigo-100">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                           <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center shadow-sm border border-indigo-200">
+                             <span className="text-indigo-600 font-bold text-sm">#{idx + 1}</span>
+                           </div>
+                           <span className="font-semibold text-slate-800">{p.name}</span>
+                        </div>
+                        <span className="px-3 py-1 bg-white border border-indigo-100 text-indigo-700 text-xs font-bold rounded-full shadow-sm">
+                          {p.confidence}% Match
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-600 pl-10">{p.rationale}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-sm text-slate-500">
+                  AI prediction currently unavailable. Ensure the backend is running.
+                </div>
+              )}
+            </div>
+
             {/* Summary sections */}
             <div className="flex flex-col gap-4">
               {SUMMARY_SECTIONS.map((sec) => {
@@ -231,7 +304,7 @@ export default function SummaryPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-slate-800 mb-1">
-                        {sec.label}
+                        {translate(sec.label)}
                       </p>
                       <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                         {String(content)}

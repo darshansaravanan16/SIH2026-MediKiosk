@@ -16,8 +16,11 @@ interface JourneyProgressProps {
   currentStep: StepKey;
 }
 
+import { useLanguage } from "@/hooks/use-language";
+
 export default function JourneyProgress({ currentStep }: JourneyProgressProps) {
   const currentIdx = STEPS.findIndex((s) => s.key === currentStep);
+  const { translate } = useLanguage();
 
   return (
     <nav aria-label="Patient journey progress" className="w-full">
@@ -59,7 +62,7 @@ export default function JourneyProgress({ currentStep }: JourneyProgressProps) {
                       : "text-slate-400",
                   ].join(" ")}
                 >
-                  {step.label}
+                  {translate(step.label)}
                 </span>
               </div>
 

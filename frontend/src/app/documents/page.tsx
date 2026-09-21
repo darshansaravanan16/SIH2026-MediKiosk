@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/hooks/use-language";
 import {
   type UploadedDocument,
   saveDocuments,
@@ -46,6 +47,7 @@ export default function DocumentsPage() {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const { toast } = useToast();
+  const { translate } = useLanguage();
 
   const handleFileSelect = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -88,13 +90,40 @@ export default function DocumentsPage() {
       };
 
       setDocuments((prev) => [...prev, newDoc]);
-
-      // Simulate OCR processing
       setProcessing(newDoc.id);
-      await new Promise((r) => setTimeout(r, 1500 + Math.random() * 1000));
-      const ocr = generateMockOcr(newDoc);
-      setOcrResults((prev) => ({ ...prev, [newDoc.id]: ocr }));
-      setProcessing(null);
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("document_type", selectedType);
+
+        const res = await fetch("http://127.0.0.1:8000/ocr/extract", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) throw new Error("Failed to process OCR");
+        const data = await res.json();
+
+        setOcrResults((prev) => ({
+          ...prev,
+          [newDoc.id]: {
+            documentName: data.document_name,
+            documentType: data.document_type,
+            extractedData: data.extracted_data,
+          },
+        }));
+      } catch (error) {
+        console.error("OCR API error:", error);
+        toast({
+          variant: "destructive",
+          title: "OCR Failed",
+          description: "Falling back to simulated data due to connection error.",
+        });
+        setOcrResults((prev) => ({ ...prev, [newDoc.id]: generateMockOcr(newDoc) }));
+      } finally {
+        setProcessing(null);
+      }
 
       toast({
         title: "Document Processed",
@@ -182,10 +211,10 @@ export default function DocumentsPage() {
           {/* Header */}
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#0f2744]">
-              Upload Documents
+              {translate("Upload Documents")}
             </h1>
             <p className="mt-1.5 text-sm sm:text-base text-slate-500 leading-relaxed">
-              Upload prescriptions, lab reports, or discharge summaries for digitization.
+              {translate("Upload prescriptions, lab reports, or discharge summaries for digitization.")}
             </p>
           </div>
 
@@ -218,7 +247,7 @@ export default function DocumentsPage() {
                       <dt.icon className="h-4 w-4" />
                     </div>
                     <span className={`text-xs font-semibold ${isActive ? "text-emerald-700" : "text-slate-600"}`}>
-                      {dt.label}
+                      {translate(dt.label)}
                     </span>
                   </button>
                 );
@@ -245,7 +274,7 @@ export default function DocumentsPage() {
           >
             <Upload className="h-8 w-8 text-slate-400 mx-auto mb-3" />
             <p className="text-sm font-medium text-slate-600">
-              Drag & drop files here, or tap to browse
+              {translate("Drag & drop files here, or tap to browse")}
             </p>
             <p className="text-xs text-slate-400 mt-1">
               Images, PDFs · Max {MAX_SIZE_MB}MB · Up to {MAX_FILES} files
@@ -278,12 +307,12 @@ export default function DocumentsPage() {
               className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-600 hover:bg-emerald-50/50 transition-all text-sm font-medium"
             >
               <Camera className="h-4 w-4" />
-              Take Photo with Camera
+              {translate("Take Photo with Camera")}
             </button>
 
             <div className="flex items-center gap-2 pt-1">
               <span className="text-xs text-slate-400 font-medium whitespace-nowrap">
-                Demo quick load:
+                {translate("Demo quick load:")}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 <button
@@ -292,7 +321,7 @@ export default function DocumentsPage() {
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition-colors"
                 >
                   <Sparkles className="h-3 w-3 text-emerald-600" />
-                  + Sample Prescription
+                  + {translate("Sample Prescription")}
                 </button>
                 <button
                   type="button"
@@ -300,7 +329,7 @@ export default function DocumentsPage() {
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold transition-colors"
                 >
                   <Sparkles className="h-3 w-3 text-teal-600" />
-                  + Sample Lab Report
+                  + {translate("Sample Lab Report")}
                 </button>
               </div>
             </div>
@@ -434,12 +463,12 @@ export default function DocumentsPage() {
             >
               {documents.length === 0 ? (
                 <>
-                  Skip — No Documents
+                  {translate("Skip — No Documents")}
                   <ArrowRight className="h-4 w-4" />
                 </>
               ) : (
                 <>
-                  Continue to Summary
+                  {translate("continue_summary")}
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}

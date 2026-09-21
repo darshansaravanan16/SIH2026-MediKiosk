@@ -61,7 +61,7 @@ export default function Home() {
               </div>
 
               <p className="text-base sm:text-lg text-slate-500 leading-relaxed max-w-lg">
-                Capture your medical history, digitize documents, and prepare a structured summary before you meet your doctor — all in minutes.
+                {translate("Capture your medical history, digitize documents, and prepare a structured summary before you meet your doctor — all in minutes.")}
               </p>
 
               {/* CTAs */}
@@ -81,7 +81,7 @@ export default function Home() {
                   id="btn-how-it-works"
                   onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}
                 >
-                  How it works
+                  {translate("How it works")}
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -155,10 +155,10 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0f2744]">
-              Everything you need for a smarter consultation
+              {translate("Everything you need for a smarter consultation")}
             </h2>
             <p className="mt-3 text-slate-500 max-w-xl mx-auto">
-              MediKiosk AI guides patients through a structured, consent-based health history collection workflow.
+              {translate("MediKiosk AI guides patients through a structured, consent-based health history collection workflow.")}
             </p>
           </div>
 
@@ -171,8 +171,8 @@ export default function Home() {
                 <div className={`inline-flex p-3 rounded-xl ${f.color} mb-4`}>
                   <f.icon className="h-6 w-6" />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-800 mb-2">{f.title}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed">{f.desc}</p>
+                <h3 className="text-lg font-semibold text-slate-800 mb-2">{translate(f.title)}</h3>
+                <p className="text-sm text-slate-500 leading-relaxed">{translate(f.desc)}</p>
                 <div className="absolute inset-0 rounded-2xl ring-2 ring-emerald-500/0 group-hover:ring-emerald-500/10 transition-all" />
               </div>
             ))}
@@ -204,10 +204,10 @@ export default function Home() {
       <section className="bg-[#0f2744] py-14 sm:py-16">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center gap-5">
           <h2 className="text-2xl sm:text-3xl font-bold text-white">
-            Ready to begin your consultation?
+            {translate("Ready to begin your consultation?")}
           </h2>
           <p className="text-slate-400 text-base">
-            Your information is encrypted, consent-based, and never shared without your permission.
+            {translate("Your information is encrypted, consent-based, and never shared without your permission.")}
           </p>
           <Link href="/identify">
             <Button

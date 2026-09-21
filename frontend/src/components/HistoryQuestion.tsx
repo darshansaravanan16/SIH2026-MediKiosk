@@ -22,13 +22,13 @@ export default function HistoryQuestion({
   onChange,
 }: HistoryQuestionProps) {
   const { speak } = useTTS();
-  const { lang } = useLanguage();
+  const { lang, translate } = useLanguage();
   const [sliderVal, setSliderVal] = useState<number>(
     typeof value === "number" ? value : question.min ?? 1
   );
 
   const handleVoice = () => {
-    speak(question.question + (question.description ? ". " + question.description : ""), lang);
+    speak(translate(question.question) + (question.description ? ". " + translate(question.description) : ""), lang);
   };
 
   const { isListening, startListening, stopListening } = useSTT({
@@ -43,7 +43,7 @@ export default function HistoryQuestion({
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
           <Label className="text-base font-semibold text-slate-800 leading-snug">
-            {question.question}
+            {translate(question.question)}
             {question.required && <span className="text-red-400 ml-1">*</span>}
           </Label>
           <div className="flex items-center gap-1">
@@ -83,7 +83,7 @@ export default function HistoryQuestion({
           <textarea
             value={String(value || "")}
             onChange={(e) => onChange(e.target.value)}
-            placeholder={question.placeholder}
+            placeholder={question.placeholder ? translate(question.placeholder) : ""}
             rows={3}
             className="w-full rounded-xl border border-slate-200 px-4 py-3 text-base resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-slate-300 transition-all"
             required={question.required}
@@ -92,7 +92,7 @@ export default function HistoryQuestion({
           <Input
             value={String(value || "")}
             onChange={(e) => onChange(e.target.value)}
-            placeholder={question.placeholder}
+            placeholder={question.placeholder ? translate(question.placeholder) : ""}
             className="h-14 text-base rounded-xl border-slate-200 focus-visible:ring-emerald-500 px-4 placeholder:text-slate-300"
             required={question.required}
           />
@@ -107,7 +107,7 @@ export default function HistoryQuestion({
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <Label className="text-base font-semibold text-slate-800 leading-snug">
-            {question.question}
+            {translate(question.question)}
             {question.required && <span className="text-red-400 ml-1">*</span>}
           </Label>
           <button
@@ -134,7 +134,7 @@ export default function HistoryQuestion({
                     : "border-slate-200 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/40",
                 ].join(" ")}
               >
-                {opt}
+                {translate(opt)}
               </button>
             );
           })}
@@ -158,7 +158,7 @@ export default function HistoryQuestion({
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <Label className="text-base font-semibold text-slate-800 leading-snug">
-            {question.question}
+            {translate(question.question)}
             {question.required && <span className="text-red-400 ml-1">*</span>}
           </Label>
           <button
@@ -189,7 +189,7 @@ export default function HistoryQuestion({
                   className="data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
                 />
                 <span className={`text-sm font-medium ${isChecked ? "text-emerald-700" : "text-slate-600"}`}>
-                  {opt}
+                  {translate(opt)}
                 </span>
               </label>
             );
@@ -208,7 +208,7 @@ export default function HistoryQuestion({
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <Label className="text-base font-semibold text-slate-800 leading-snug">
-            {question.question}
+            {translate(question.question)}
             {question.required && <span className="text-red-400 ml-1">*</span>}
           </Label>
           <button
